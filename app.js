@@ -230,7 +230,7 @@ lockTeamFieldsButton.addEventListener("click", async () => {
     intakeConditionInput.readOnly = true;
     teamLoginPassword.value = "";
     lockTeamFieldsButton.hidden = true;
-    teamAuthControls.hidden = false;
+    teamAuthControls.hidden = true;
     teamAuthStatus.textContent = "Datos del equipo bloqueados. El tutor puede completar y firmar el consentimiento.";
   } catch (error) {
     console.error("Falló el cierre de sesión del equipo.", error);
@@ -246,6 +246,17 @@ function validateCheckboxGroup(container, errorElement, message) {
   errorElement.textContent = isSelected ? "" : message;
   return isSelected;
 }
+
+function promptTeamLogin() {
+  if (teamFieldsUnlocked || !teamAuthControls.hidden) return;
+  teamAuthControls.hidden = false;
+  teamAuthStatus.textContent = "Inicia sesión con una cuenta autorizada del equipo para editar estos campos.";
+  teamAuthControls.scrollIntoView({ behavior: "smooth", block: "center" });
+  teamLoginEmail.focus({ preventScroll: true });
+}
+
+agreedPriceInput.addEventListener("focus", promptTeamLogin);
+intakeConditionInput.addEventListener("focus", promptTeamLogin);
 
 function formValue(name) {
   return new FormData(form).get(name);
