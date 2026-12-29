@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Panel privado | Kahu Vet</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="clinic-header admin-header">
+      <img class="clinic-logo" src="WhatsApp%20Image%202026-10-07%20at%2018.23.38.jpeg" alt="Logo de Kahu">
+      <div>
+        <p class="eyebrow">Kahu Vet · Cali, Colombia</p>
+        <h1>Panel privado del equipo</h1>
+        <p class="print-title" hidden>Consentimiento de peluquería y spa</p>
+        <p><a href="index.html">Volver al consentimiento</a></p>
+      </div>
+    </header>
+
+    <section class="form-section" id="login-section" aria-labelledby="login-heading">
+      <h2 id="login-heading">Inicio de sesión</h2>
+      <p>Usa la cuenta que el administrador de Kahu Vet creó para ti. No hay registro público.</p>
+      <form id="login-form" class="field-grid">
+        <label>Correo electrónico
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <div class="full-width">
+          <button type="submit" class="button button-primary" id="login-button">Iniciar sesión</button>
+          <p id="login-status" class="admin-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <p class="connection-status" id="admin-connection-status" role="alert" aria-live="assertive" hidden></p>
+    </section>
+
+    <section id="dashboard-section" hidden aria-labelledby="dashboard-heading">
+      <div class="admin-tools dashboard-tools-section">
+        <h2 id="dashboard-heading">Consentimientos</h2>
+        <div class="admin-actions">
+          <button type="button" class="button button-secondary" id="export-csv">Exportar Excel (CSV)</button>
+          <button type="button" class="button button-secondary" id="sign-out">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <section class="form-section dashboard-tools-section" aria-label="Buscar consentimientos">
+        <form id="search-form" class="search-controls">
+          <label>Buscar por tutor o mascota
+            <input name="search" type="search" autocomplete="off" placeholder="Escribe un nombre">
+          </label>
+          <button type="submit" class="button button-primary">Buscar</button>
+          <button type="button" class="button button-secondary" id="clear-search">Mostrar recientes</button>
+        </form>
+      </section>
+
+      <section class="form-section" id="records-section" aria-labelledby="records-heading">
+        <h3 id="records-heading">Registros</h3>
+        <p id="records-status" class="admin-status" role="status" aria-live="polite"></p>
+        <div id="records-list" class="record-list"></div>
+        <button type="button" class="button button-secondary" id="load-more" hidden>Cargar más</button>
+      </section>
+
+      <section class="form-section" id="detail-panel" hidden aria-labelledby="detail-heading" tabindex="-1">
+        <div class="admin-tools detail-actions">
+          <button type="button" class="button button-secondary" id="back-to-list">Volver a la lista</button>
+          <button type="button" class="button button-primary" id="download-pdf">Descargar PDF / Imprimir</button>
+        </div>
+        <p class="print-hint detail-actions">En la ventana de impresión, selecciona “Guardar como PDF”.</p>
+        <p id="detail-status" class="admin-status" role="status" aria-live="polite"></p>
+        <div id="detail-content"></div>
+      </section>
+
+      <p id="export-status" class="admin-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="page">
+    <p>Kahu Vet · Información privada para el equipo autorizado.</p>
+  </footer>
+</body>
+</html>

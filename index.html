@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Consentimiento de peluquería y spa | Kahu Vet</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="clinic-header">
+      <img class="clinic-logo" src="WhatsApp%20Image%202026-10-07%20at%2018.23.38.jpeg" alt="Logo de Kahu">
+      <div>
+        <p class="eyebrow">Kahu Vet · Cali, Colombia</p>
+        <h1>Consentimiento de peluquería y spa</h1>
+        <p>Carrera 26I 2 # 95-04, Puertas del Sol / Villa San Marcos</p>
+        <p>WhatsApp: <a href="https://wa.me/573122456581">312 245 6581</a></p>
+      </div>
+    </header>
+
+    <p class="intro">Por favor, completa este formulario con ayuda de nuestro equipo. Revisa toda la información antes de firmar.</p>
+    <p class="required-note"><strong>* Obligatorio.</strong> El valor y el estado al ingreso los completa el equipo antes de que firmes.</p>
+
+    <form id="consent-form">
+      <section class="form-section" aria-labelledby="visit-heading">
+        <h2 id="visit-heading">Datos de la visita</h2>
+        <div class="field-grid">
+          <label>Fecha y hora de ingreso
+            <input id="arrival-at" name="arrivalAt" type="datetime-local" required readonly>
+          </label>
+          <label>Hora estimada de entrega <span aria-hidden="true">*</span>
+            <input name="estimatedPickup" type="time" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="people-heading">
+        <h2 id="people-heading">1. Tutor y mascota</h2>
+        <h3>Datos del tutor</h3>
+        <div class="field-grid">
+          <label>Nombre completo <span aria-hidden="true">*</span>
+            <input name="guardianName" autocomplete="name" required>
+          </label>
+          <label>Teléfono <span aria-hidden="true">*</span>
+            <input name="guardianPhone" type="tel" autocomplete="tel" required>
+          </label>
+          <label class="full-width">Dirección <span aria-hidden="true">*</span>
+            <input name="guardianAddress" autocomplete="street-address" required>
+          </label>
+          <label>Contacto alterno: nombre <span aria-hidden="true">*</span>
+            <input name="alternateName" required>
+          </label>
+          <label>Contacto alterno: teléfono <span aria-hidden="true">*</span>
+            <input name="alternatePhone" type="tel" required>
+          </label>
+        </div>
+        <h3>Datos de la mascota</h3>
+        <div class="field-grid">
+          <label>Nombre <span aria-hidden="true">*</span>
+            <input name="petName" required>
+          </label>
+          <label>Especie <span aria-hidden="true">*</span>
+            <select name="species" required>
+              <option value="">Selecciona</option>
+              <option value="Canino">Canino</option>
+              <option value="Felino">Felino</option>
+            </select>
+          </label>
+          <label>Raza <span aria-hidden="true">*</span>
+            <input name="breed" required>
+          </label>
+          <label>Sexo <span aria-hidden="true">*</span>
+            <select name="sex" required>
+              <option value="">Selecciona</option>
+              <option value="Hembra">Hembra</option>
+              <option value="Macho">Macho</option>
+            </select>
+          </label>
+          <label>Edad <span aria-hidden="true">*</span>
+            <input name="age" required>
+          </label>
+          <label>Peso (kg) <span aria-hidden="true">*</span>
+            <input name="weightKg" type="number" min="0" step="0.1" inputmode="decimal" required>
+          </label>
+          <fieldset class="full-width">
+            <legend>¿Vacunas al día? <span aria-hidden="true">*</span></legend>
+            <div class="option-row">
+              <label class="choice"><input type="radio" name="vaccinesCurrent" value="Sí" required> Sí</label>
+              <label class="choice"><input type="radio" name="vaccinesCurrent" value="No" required> No</label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="health-heading">
+        <h2 id="health-heading">2. Salud y comportamiento</h2>
+        <fieldset>
+          <legend>Marca todo lo que aplique. Si no aplica nada, marca “Ninguna”. <span aria-hidden="true">*</span></legend>
+          <div class="check-grid" id="health-options">
+            <label class="choice"><input type="checkbox" name="health" value="Alergias o piel sensible"> Alergias o piel sensible</label>
+            <label class="choice"><input type="checkbox" name="health" value="Enfermedad cardíaca o respiratoria"> Enfermedad cardíaca o respiratoria</label>
+            <label class="choice"><input type="checkbox" name="health" value="Convulsiones"> Convulsiones</label>
+            <label class="choice"><input type="checkbox" name="health" value="Cirugía o lesión reciente"> Cirugía o lesión reciente</label>
+            <label class="choice"><input type="checkbox" name="health" value="Gestación"> Gestación</label>
+            <label class="choice"><input type="checkbox" name="health" value="Dolor articular"> Dolor articular</label>
+            <label class="choice"><input type="checkbox" name="health" value="Pulgas o garrapatas"> Pulgas o garrapatas</label>
+            <label class="choice"><input type="checkbox" name="health" value="Muerde o rasguña"> Muerde o rasguña</label>
+            <label class="choice"><input type="checkbox" name="health" value="Miedo al secador o a la manipulación"> Miedo al secador o a la manipulación</label>
+            <label class="choice"><input type="checkbox" name="health" value="Ninguna" id="health-none"> Ninguna</label>
+          </div>
+          <p class="field-error" id="health-error" aria-live="polite"></p>
+        </fieldset>
+        <div class="field-grid">
+          <label class="full-width">Detalles de salud o comportamiento
+            <textarea name="healthDetails" rows="3" placeholder="Describe cualquier detalle importante. Si no hay, escribe “Ninguno”."></textarea>
+          </label>
+          <label class="full-width">Medicamentos actuales <span aria-hidden="true">*</span>
+            <textarea name="medications" rows="2" placeholder="Escribe “Ninguno” si no toma medicamentos." required></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="service-heading">
+        <h2 id="service-heading">3. Servicio y estado al ingreso</h2>
+        <fieldset>
+          <legend>Servicios solicitados <span aria-hidden="true">*</span></legend>
+          <div class="check-grid" id="service-options">
+            <label class="choice"><input type="checkbox" name="services" value="Baño"> Baño</label>
+            <label class="choice"><input type="checkbox" name="services" value="Corte de pelo"> Corte de pelo</label>
+            <label class="choice"><input type="checkbox" name="services" value="Deslanado"> Deslanado</label>
+            <label class="choice"><input type="checkbox" name="services" value="Uñas"> Uñas</label>
+            <label class="choice"><input type="checkbox" name="services" value="Oídos"> Oídos</label>
+            <label class="choice"><input type="checkbox" name="services" value="Otro"> Otro</label>
+          </div>
+          <p class="field-error" id="service-error" aria-live="polite"></p>
+        </fieldset>
+        <div class="field-grid">
+          <label class="full-width">Si elegiste “Otro”, indica cuál
+            <input name="otherService">
+          </label>
+          <label class="full-width">Indicaciones de corte u otras instrucciones <span aria-hidden="true">*</span>
+            <textarea name="groomingInstructions" rows="5" placeholder="Escribe las indicaciones. Si no tienes, escribe “Sin indicaciones”." required></textarea>
+          </label>
+          <label>Valor acordado (COP) — lo completa el equipo <span aria-hidden="true">*</span>
+            <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej. 50000" required>
+          </label>
+          <label>Estado de la mascota al ingreso — lo completa el equipo <span aria-hidden="true">*</span>
+            <textarea name="intakeCondition" rows="3" placeholder="Describe el estado visible al recibirla." required></textarea>
+          </label>
+          <label class="full-width">Objetos que deja con la mascota <span aria-hidden="true">*</span>
+            <input name="belongings" placeholder="Escribe “Ninguno” si no deja objetos." required>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="declarations-heading">
+        <h2 id="declarations-heading">4. Declaraciones y urgencias</h2>
+        <p class="section-hint">Lee cada declaración y marca la casilla para confirmar que la aceptas.</p>
+        <div class="declaration-list">
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Información verdadera" required> Declaro que todo lo que dije sobre mi mascota es verdad.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Riesgos del servicio" required> Sé que, aunque la cuiden bien, puede estresarse, irritarse o sufrir un raspón o corte pequeño. El riesgo es mayor si es de edad avanzada o está enferma.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Corte por nudos" required> Si tiene muchos nudos, permito que le corten el pelo muy corto.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Bozal o sujeción" required> Permito bozal o sujeción cuidadosa si hace falta.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Pausa del servicio" required> Si se estresa mucho o se pone agresiva, pueden parar el servicio y me dirán cuánto debo pagar.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Sin sedación" required> No la pueden sedar sin revisión veterinaria y otro permiso firmado.</label>
+          <label class="choice declaration"><input type="checkbox" name="declaration" value="Aviso de novedades" required> Me avisarán si pasa algo durante el servicio.</label>
+        </div>
+        <fieldset class="urgent-fieldset">
+          <legend>En caso de urgencia, autorizo que: <span aria-hidden="true">*</span></legend>
+          <label class="choice declaration"><input type="radio" name="emergencyChoice" value="Atención inmediata y llamada simultánea" required> La atiendan de inmediato y me llamen al mismo tiempo.</label>
+          <label class="choice declaration"><input type="radio" name="emergencyChoice" value="Llamar antes; atender si peligra la vida" required> Me llamen antes. Si su vida está en peligro y no contesto, que la atiendan.</label>
+        </fieldset>
+        <p class="legal-copy">Si la urgencia se debe a una enfermedad que ya tenía o que no informé, yo pago la atención. Si es por descuido o mal manejo, Kahu Vet responde.</p>
+      </section>
+
+      <section class="form-section" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">5. Fotos, datos y contacto</h2>
+        <p class="legal-copy">Al firmar y aceptar estos términos, también acepto la publicación de fotos y videos de mi mascota con fines promocionales de Kahu Vet, y el uso de mis datos para atender a mi mascota, conforme a la Ley 1581 de 2012.</p>
+        <fieldset>
+          <legend>¿Aceptas recibir recordatorios y promociones por WhatsApp? <span aria-hidden="true">*</span></legend>
+          <div class="option-row">
+            <label class="choice"><input type="radio" name="whatsappPromotions" value="Sí" required> Sí</label>
+            <label class="choice"><input type="radio" name="whatsappPromotions" value="No" required> No</label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="form-section" aria-labelledby="claims-heading">
+        <h2 id="claims-heading">6. Novedades después del servicio</h2>
+        <p class="legal-copy">Las novedades se informan dentro de las 12 horas siguientes a la entrega. Pasado ese plazo no se reciben reclamos, sin perjuicio de los derechos que la ley reconoce al consumidor.</p>
+      </section>
+
+      <section class="form-section" aria-labelledby="signature-heading">
+        <h2 id="signature-heading">7. Aceptación y firma</h2>
+        <label class="choice declaration accept-terms">
+          <input type="checkbox" name="termsAccepted" required>
+          <strong>Leí, entendí y acepto</strong> las declaraciones y condiciones de este consentimiento.
+        </label>
+        <div class="field-grid signature-details">
+          <label>Nombre completo del tutor que firma <span aria-hidden="true">*</span>
+            <input name="signerName" autocomplete="name" required>
+          </label>
+          <label>Cédula del tutor <span aria-hidden="true">*</span>
+            <input name="guardianId" inputmode="numeric" required>
+          </label>
+        </div>
+        <label class="signature-label" for="signature-pad">Firma con el dedo o el mouse <span aria-hidden="true">*</span></label>
+        <div class="signature-wrap">
+          <canvas id="signature-pad" aria-label="Área para dibujar la firma"></canvas>
+        </div>
+        <div class="signature-actions">
+          <button type="button" class="button button-secondary" id="clear-signature">Borrar firma</button>
+          <span id="signature-status" class="signature-status" aria-live="polite">Firma pendiente</span>
+        </div>
+        <p class="form-error" id="signature-error" role="alert"></p>
+        <p class="version-note">Versión del texto: <strong>1.0</strong></p>
+        <button type="submit" class="button button-primary">Enviar consentimiento</button>
+        <p class="submit-status" id="submit-status" role="status" aria-live="polite"></p>
+        <p class="connection-status" id="connection-status" role="status" aria-live="polite" hidden></p>
+      </section>
+    </form>
+
+    <footer>
+      <p><strong>Kahu Vet</strong> · Cali, Colombia · WhatsApp <a href="https://wa.me/573122456581">312 245 6581</a></p>
+      <p><a href="admin.html">Acceso para el equipo</a></p>
+    </footer>
+  </main>
+</body>
+</html>

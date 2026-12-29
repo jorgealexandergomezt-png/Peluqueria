@@ -1,0 +1,511 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #161616;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --accent: #176f40;
+  --border: #c9c9c9;
+  --soft: #f5f7f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: #07599a;
+}
+
+.page {
+  width: min(100% - 32px, 820px);
+  margin: 0 auto;
+  padding: 20px 0 32px;
+}
+
+.clinic-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #191919;
+}
+
+.clinic-logo {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  object-fit: contain;
+}
+
+.clinic-header h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  line-height: 1.2;
+}
+
+.clinic-header p {
+  margin: 2px 0;
+  font-size: 0.9rem;
+}
+
+.clinic-header .eyebrow {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.intro {
+  margin: 20px 0 8px;
+}
+
+.required-note,
+.section-hint,
+.legal-copy {
+  color: #333;
+}
+
+.required-note {
+  padding: 10px 12px;
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+}
+
+.form-section {
+  margin: 22px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.form-section h2 {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.form-section h3 {
+  margin: 18px 0 10px;
+  font-size: 1rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+label:not(.choice):not(.signature-label) {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 700;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 11px;
+  color: #161616;
+  background: #fff;
+  border: 1px solid #777;
+  border-radius: 6px;
+}
+
+input[readonly] {
+  background: #f1f1f1 !important;
+}
+
+textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+.signature-wrap:focus-within {
+  outline: 3px solid #1268a8;
+  outline-offset: 2px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 14px 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+  font-weight: 400;
+}
+
+.choice input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.declaration {
+  margin: 12px 0;
+}
+
+.declaration-list {
+  padding: 2px 14px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+
+.urgent-fieldset {
+  margin-top: 20px;
+}
+
+.legal-copy {
+  margin: 12px 0;
+}
+
+.accept-terms {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.signature-details {
+  margin-bottom: 16px;
+}
+
+.signature-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 700;
+}
+
+.signature-wrap {
+  overflow: hidden;
+  border: 2px dashed #666;
+  border-radius: 7px;
+  background: #fff;
+  touch-action: none;
+}
+
+#signature-pad {
+  display: block;
+  width: 100%;
+  height: 180px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.signature-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0;
+}
+
+.signature-status {
+  font-size: 0.9rem;
+}
+
+.field-error,
+.form-error {
+  min-height: 1.2em;
+  margin: 4px 0;
+  color: #a31313;
+  font-weight: 700;
+}
+
+.version-note,
+.connection-status {
+  font-size: 0.9rem;
+}
+
+.button {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-primary {
+  width: 100%;
+  margin-top: 8px;
+  color: #fff;
+  background: #155e37;
+}
+
+.button-primary:hover {
+  background: #104a2c;
+}
+
+.button-secondary {
+  color: #161616;
+  background: #e8e8e8;
+  border: 1px solid #777;
+}
+
+.submit-status {
+  font-weight: 700;
+}
+
+.connection-status {
+  padding: 10px 12px;
+  color: #7a1a1a;
+  background: #fff1f1;
+  border-left: 4px solid #a31313;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.admin-header {
+  margin-bottom: 20px;
+}
+
+.admin-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-actions,
+.search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search-controls {
+  align-items: end;
+}
+
+.search-controls label {
+  flex: 1 1 240px;
+}
+
+.record-list {
+  display: grid;
+  gap: 10px;
+}
+
+.record-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.record-card p {
+  margin: 3px 0;
+}
+
+.record-card .button {
+  flex: 0 0 auto;
+}
+
+.admin-status {
+  min-height: 1.5em;
+  font-weight: 700;
+}
+
+.detail-section {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.detail-section h3 {
+  margin: 0 0 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.detail-item dt {
+  font-weight: 700;
+}
+
+.detail-item dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.signature-preview {
+  display: block;
+  width: min(100%, 420px);
+  min-height: 100px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.print-hint {
+  font-size: 0.9rem;
+}
+
+footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: min(100% - 24px, 820px);
+    padding-top: 12px;
+  }
+
+  .clinic-header {
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .clinic-logo {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+  }
+
+  .clinic-header p {
+    font-size: 0.8rem;
+  }
+
+  .form-section {
+    padding: 15px 13px;
+    margin: 16px 0;
+  }
+
+  .field-grid,
+  .check-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .record-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #signature-pad {
+    height: 160px;
+  }
+}
+
+@media print {
+  body {
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+
+  .admin-header a,
+  .admin-header h1,
+  .admin-header .eyebrow,
+  #login-section,
+  .dashboard-tools-section,
+  #records-section,
+  .detail-actions,
+  footer {
+    display: none !important;
+  }
+
+  #dashboard-section,
+  #detail-panel {
+    display: block !important;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .admin-header {
+    display: flex !important;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #aaa;
+  }
+
+  .admin-header .print-title {
+    display: block !important;
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 700;
+  }
+
+  .detail-section {
+    break-inside: avoid;
+    border-color: #aaa;
+  }
+
+  .signature-preview {
+    max-width: 320px;
+  }
+}
