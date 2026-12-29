@@ -220,12 +220,25 @@ form.addEventListener("submit", async (event) => {
     signatureError.textContent = "Por favor, dibuja la firma antes de enviar.";
   }
 
-  if (!form.reportValidity() || !healthIsValid || !serviceIsValid || !signatureIsValid) {
-    const firstError = form.querySelector(":invalid");
-    if (firstError) firstError.focus();
+  const formIsValid = form.reportValidity();
+  if (!formIsValid || !healthIsValid || !serviceIsValid || !signatureIsValid) {
+    submitStatus.textContent = "No se envió. Revisa los campos obligatorios y completa las opciones marcadas.";
+    if (!formIsValid) {
+      const firstInvalid = form.querySelector(":invalid");
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    const firstCustomError = !healthIsValid
+      ? healthError
+      : !serviceIsValid
+        ? serviceError
+        : signatureError;
+    firstCustomError.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
 
+  submitStatus.textContent = "";
   if (!supabaseClient) {
     showConnectionError("No se puede guardar porque la conexión con Supabase no está lista. Avísale al equipo de Kahu Vet.");
     return;
