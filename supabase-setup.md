@@ -40,6 +40,7 @@ El formulario muestra la versión `1.0`. Antes de cambiar cualquier declaración
 ## 6. Panel privado y archivos
 
 - El equipo entra por `admin.html` con una cuenta creada en **Authentication → Users**; no hay registro público.
+- Antes de firmar un consentimiento, el formulario pide al equipo iniciar sesión con una de esas cuentas para habilitar el valor y el estado de ingreso. El equipo debe completar ambos campos y pulsar **Bloquear datos y cerrar sesión**; después el tutor puede continuar. El envío del consentimiento sigue usando el rol público `anon`, por lo que se conservan los permisos actuales de inserción.
 - El panel lee la tabla `consentimientos` con una sesión autenticada. RLS debe permitir `SELECT` al equipo autorizado y denegarlo al rol público `anon`.
 - La búsqueda encuentra tutor o mascota; el detalle muestra la información de `datos` y recupera la firma usando los datos identificadores y la fecha/hora de firma.
 - **Descargar PDF / Imprimir** abre el diálogo de impresión; selecciona **Guardar como PDF**.

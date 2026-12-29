@@ -161,6 +161,22 @@ legend {
   grid-column: 1 / -1;
 }
 
+.team-entry-panel {
+  margin: 14px 0;
+  padding: 14px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.team-entry-panel h3 {
+  margin-top: 0;
+}
+
+.team-entry-panel .button {
+  margin-top: 10px;
+}
+
 .option-row {
   display: flex;
   flex-wrap: wrap;

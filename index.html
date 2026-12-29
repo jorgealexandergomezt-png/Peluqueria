@@ -145,11 +145,27 @@
           <label class="full-width">Indicaciones de corte u otras instrucciones <span aria-hidden="true">*</span>
             <textarea name="groomingInstructions" rows="5" placeholder="Escribe las indicaciones. Si no tienes, escribe “Sin indicaciones”." required></textarea>
           </label>
-          <label>Valor acordado (COP) — lo completa el equipo <span aria-hidden="true">*</span>
-            <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej. 50000" required>
+          <div class="team-entry-panel full-width">
+            <h3>Datos exclusivos del equipo administrativo</h3>
+            <p>El equipo debe iniciar sesión, completar el valor y el estado de ingreso, y bloquearlos antes de entregar el formulario al tutor.</p>
+            <div class="field-grid" id="team-auth-controls">
+              <label>Correo del equipo
+                <input id="team-login-email" type="email" autocomplete="username">
+              </label>
+              <label>Contraseña del equipo
+                <input id="team-login-password" type="password" autocomplete="current-password">
+              </label>
+              <button type="button" class="button button-secondary full-width" id="unlock-team-fields">Iniciar sesión para completar</button>
+            </div>
+            <button type="button" class="button button-secondary" id="lock-team-fields" hidden>Bloquear datos y cerrar sesión</button>
+            <p id="team-auth-status" class="admin-status" role="status" aria-live="polite"></p>
+            <p class="field-error" id="team-fields-error" role="alert" aria-live="polite"></p>
+          </div>
+          <label>Valor acordado (COP) — equipo administrativo <span aria-hidden="true">*</span>
+            <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Pendiente del equipo" required readonly>
           </label>
-          <label>Estado de la mascota al ingreso — lo completa el equipo <span aria-hidden="true">*</span>
-            <textarea name="intakeCondition" rows="3" placeholder="Describe el estado visible al recibirla." required></textarea>
+          <label>Estado de la mascota al ingreso — equipo administrativo <span aria-hidden="true">*</span>
+            <textarea name="intakeCondition" rows="3" placeholder="Pendiente del equipo" required readonly></textarea>
           </label>
           <label class="full-width">Objetos que deja con la mascota <span aria-hidden="true">*</span>
             <input name="belongings" placeholder="Escribe “Ninguno” si no deja objetos." required>
