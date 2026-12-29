@@ -147,26 +147,19 @@
           </label>
           <div class="team-entry-panel full-width">
             <h3>Datos exclusivos del equipo administrativo</h3>
-            <p>Toca uno de los campos bloqueados para que el equipo inicie sesión y pueda completarlos. Luego debe bloquearlos antes de que el tutor firme.</p>
-            <div class="field-grid" id="team-auth-controls" hidden>
-              <label>Correo del equipo
-                <input id="team-login-email" type="email" autocomplete="username">
-              </label>
-              <label>Contraseña del equipo
-                <input id="team-login-password" type="password" autocomplete="current-password">
-              </label>
-              <button type="button" class="button button-secondary full-width" id="unlock-team-fields">Iniciar sesión para completar</button>
-            </div>
-            <button type="button" class="button button-secondary" id="lock-team-fields" hidden>Bloquear datos y cerrar sesión</button>
-            <p id="team-auth-status" class="admin-status" role="status" aria-live="polite"></p>
+            <p id="team-fields-hint">Los campos están deshabilitados. Presiona uno para iniciar sesión y cambiar su información.</p>
             <p class="field-error" id="team-fields-error" role="alert" aria-live="polite"></p>
           </div>
-          <label>Valor acordado (COP) — equipo administrativo <span aria-hidden="true">*</span>
-            <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Pendiente del equipo" required readonly>
-          </label>
-          <label>Estado de la mascota al ingreso — equipo administrativo <span aria-hidden="true">*</span>
-            <textarea name="intakeCondition" rows="3" placeholder="Pendiente del equipo" required readonly></textarea>
-          </label>
+          <div class="team-field-trigger" role="button" tabindex="0" aria-label="Cambiar el valor acordado. Requiere iniciar sesión como equipo.">
+            <label>Valor acordado (COP) — equipo administrativo <span aria-hidden="true">*</span>
+              <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Pendiente del equipo" required disabled>
+            </label>
+          </div>
+          <div class="team-field-trigger" role="button" tabindex="0" aria-label="Cambiar el estado de ingreso. Requiere iniciar sesión como equipo.">
+            <label>Estado de la mascota al ingreso — equipo administrativo <span aria-hidden="true">*</span>
+              <textarea name="intakeCondition" rows="3" placeholder="Pendiente del equipo" required disabled></textarea>
+            </label>
+          </div>
           <label class="full-width">Objetos que deja con la mascota <span aria-hidden="true">*</span>
             <input name="belongings" placeholder="Escribe “Ninguno” si no deja objetos." required>
           </label>
@@ -239,6 +232,31 @@
         <p class="connection-status" id="connection-status" role="status" aria-live="polite" hidden></p>
       </section>
     </form>
+
+    <dialog id="team-edit-dialog" aria-labelledby="team-edit-heading">
+      <h2 id="team-edit-heading">Acceso del equipo administrativo</h2>
+      <div id="team-login-view">
+        <p>Inicia sesión con una cuenta autorizada para cambiar estos campos.</p>
+        <label>Correo del equipo
+          <input id="team-login-email" type="email" autocomplete="username" required disabled>
+        </label>
+        <label>Contraseña del equipo
+          <input id="team-login-password" type="password" autocomplete="current-password" required disabled>
+        </label>
+        <button type="button" class="button button-primary" id="team-login-button" disabled>Iniciar sesión</button>
+      </div>
+      <div id="team-edit-view" hidden>
+        <label>Valor acordado (COP)
+          <input id="team-edit-price" type="number" min="0" step="1000" inputmode="numeric" required disabled>
+        </label>
+        <label>Estado de la mascota al ingreso
+          <textarea id="team-edit-condition" rows="3" required disabled></textarea>
+        </label>
+        <button type="button" class="button button-primary" id="save-team-fields" disabled>Guardar cambios y cerrar sesión</button>
+      </div>
+      <p id="team-dialog-status" class="admin-status" role="status" aria-live="polite"></p>
+      <button type="button" class="button button-secondary" id="close-team-dialog">Cancelar</button>
+    </dialog>
 
     <footer>
       <p><strong>Kahu Vet</strong> · Cali, Colombia · WhatsApp <a href="https://wa.me/573122456581">312 245 6581</a></p>

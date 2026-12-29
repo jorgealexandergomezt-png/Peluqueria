@@ -15,12 +15,18 @@ const healthError = document.querySelector("#health-error");
 const serviceOptions = document.querySelector("#service-options");
 const serviceError = document.querySelector("#service-error");
 const healthNone = document.querySelector("#health-none");
+const teamEditDialog = document.querySelector("#team-edit-dialog");
 const teamLoginEmail = document.querySelector("#team-login-email");
 const teamLoginPassword = document.querySelector("#team-login-password");
-const teamAuthControls = document.querySelector("#team-auth-controls");
-const unlockTeamFieldsButton = document.querySelector("#unlock-team-fields");
-const lockTeamFieldsButton = document.querySelector("#lock-team-fields");
-const teamAuthStatus = document.querySelector("#team-auth-status");
+const teamLoginView = document.querySelector("#team-login-view");
+const teamLoginButton = document.querySelector("#team-login-button");
+const teamEditView = document.querySelector("#team-edit-view");
+const teamEditPrice = document.querySelector("#team-edit-price");
+const teamEditCondition = document.querySelector("#team-edit-condition");
+const saveTeamFieldsButton = document.querySelector("#save-team-fields");
+const closeTeamDialogButton = document.querySelector("#close-team-dialog");
+const teamDialogStatus = document.querySelector("#team-dialog-status");
+const teamFieldTriggers = document.querySelectorAll(".team-field-trigger");
 const teamFieldsError = document.querySelector("#team-fields-error");
 const agreedPriceInput = form.querySelector('[name="agreedPrice"]');
 const intakeConditionInput = form.querySelector('[name="intakeCondition"]');
@@ -28,8 +34,8 @@ let hasSignature = false;
 let drawing = false;
 let supabaseClient = null;
 let isSubmitting = false;
-let teamFieldsUnlocked = false;
 let teamFieldsVerified = false;
+let teamDialogLoggedIn = false;
 
 function showConnectionError(message) {
   connectionStatus.textContent = message;
@@ -157,89 +163,6 @@ serviceOptions.addEventListener("change", () => {
   serviceError.textContent = "";
 });
 
-unlockTeamFieldsButton.addEventListener("click", async () => {
-  teamAuthStatus.textContent = "";
-  teamFieldsError.textContent = "";
-  if (!supabaseClient) {
-    teamAuthStatus.textContent = "La conexión con Supabase no está lista. Avísale al administrador.";
-    return;
-  }
-
-  const email = teamLoginEmail.value.trim();
-  const password = teamLoginPassword.value;
-  if (!email || !teamLoginEmail.checkValidity() || !password) {
-    teamAuthStatus.textContent = "Ingresa el correo y la contraseña de una cuenta autorizada del equipo.";
-    if (!email || !teamLoginEmail.checkValidity()) teamLoginEmail.focus();
-    else teamLoginPassword.focus();
-    return;
-  }
-
-  unlockTeamFieldsButton.disabled = true;
-  unlockTeamFieldsButton.textContent = "Verificando…";
-  try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error || !data.session) {
-      console.error("No se pudo autenticar al equipo para completar el consentimiento.", error);
-      teamAuthStatus.textContent = "No se pudo iniciar sesión. Revisa las credenciales o consulta al administrador.";
-      return;
-    }
-
-    teamFieldsUnlocked = true;
-    teamFieldsVerified = false;
-    agreedPriceInput.readOnly = false;
-    intakeConditionInput.readOnly = false;
-    teamAuthControls.hidden = true;
-    lockTeamFieldsButton.hidden = false;
-    teamAuthStatus.textContent = "Equipo autenticado. Completa ambos datos y luego bloquéalos antes de continuar.";
-    agreedPriceInput.focus();
-  } catch (error) {
-    console.error("Falló el inicio de sesión del equipo.", error);
-    teamAuthStatus.textContent = "No se pudo iniciar sesión por un problema de conexión. Inténtalo de nuevo.";
-  } finally {
-    unlockTeamFieldsButton.disabled = false;
-    unlockTeamFieldsButton.textContent = "Iniciar sesión para completar";
-  }
-});
-
-lockTeamFieldsButton.addEventListener("click", async () => {
-  teamAuthStatus.textContent = "";
-  teamFieldsError.textContent = "";
-  const missingField = !agreedPriceInput.value.trim()
-    ? agreedPriceInput
-    : !intakeConditionInput.value.trim()
-      ? intakeConditionInput
-      : null;
-  if (missingField) {
-    teamFieldsError.textContent = "El equipo debe completar el valor y el estado de ingreso antes de bloquearlos.";
-    missingField.focus();
-    return;
-  }
-
-  lockTeamFieldsButton.disabled = true;
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) {
-      console.error("No se pudo cerrar la sesión del equipo.", error);
-      teamAuthStatus.textContent = "No se pudo cerrar la sesión. Los campos siguen desbloqueados; inténtalo de nuevo.";
-      return;
-    }
-
-    teamFieldsUnlocked = false;
-    teamFieldsVerified = true;
-    agreedPriceInput.readOnly = true;
-    intakeConditionInput.readOnly = true;
-    teamLoginPassword.value = "";
-    lockTeamFieldsButton.hidden = true;
-    teamAuthControls.hidden = true;
-    teamAuthStatus.textContent = "Datos del equipo bloqueados. El tutor puede completar y firmar el consentimiento.";
-  } catch (error) {
-    console.error("Falló el cierre de sesión del equipo.", error);
-    teamAuthStatus.textContent = "No se pudo cerrar la sesión. Los campos siguen desbloqueados; inténtalo de nuevo.";
-  } finally {
-    lockTeamFieldsButton.disabled = false;
-  }
-});
-
 function validateCheckboxGroup(container, errorElement, message) {
   const isSelected = Array.from(container.querySelectorAll('input[type="checkbox"]'))
     .some((checkbox) => checkbox.checked);
@@ -247,16 +170,154 @@ function validateCheckboxGroup(container, errorElement, message) {
   return isSelected;
 }
 
-function promptTeamLogin() {
-  if (teamFieldsUnlocked || !teamAuthControls.hidden) return;
-  teamAuthControls.hidden = false;
-  teamAuthStatus.textContent = "Inicia sesión con una cuenta autorizada del equipo para editar estos campos.";
-  teamAuthControls.scrollIntoView({ behavior: "smooth", block: "center" });
-  teamLoginEmail.focus({ preventScroll: true });
+function resetTeamDialog() {
+  teamDialogLoggedIn = false;
+  teamLoginView.hidden = false;
+  teamEditView.hidden = true;
+  teamLoginEmail.value = "";
+  teamLoginPassword.value = "";
+  teamLoginEmail.disabled = true;
+  teamLoginPassword.disabled = true;
+  teamLoginButton.disabled = true;
+  teamEditPrice.value = "";
+  teamEditCondition.value = "";
+  teamEditPrice.disabled = true;
+  teamEditCondition.disabled = true;
+  saveTeamFieldsButton.disabled = true;
+  teamDialogStatus.textContent = "";
 }
 
-agreedPriceInput.addEventListener("focus", promptTeamLogin);
-intakeConditionInput.addEventListener("focus", promptTeamLogin);
+function openTeamEditDialog() {
+  if (teamEditDialog.open) return;
+  resetTeamDialog();
+  teamLoginEmail.disabled = false;
+  teamLoginPassword.disabled = false;
+  teamLoginButton.disabled = false;
+  teamEditDialog.showModal();
+  teamLoginEmail.focus();
+}
+
+async function closeTeamEditDialog() {
+  if (teamDialogLoggedIn) {
+    closeTeamDialogButton.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        console.error("No se pudo cerrar la sesión del equipo.", error);
+        teamDialogStatus.textContent = "No se pudo cerrar la sesión. Inténtalo de nuevo para cerrar esta ventana.";
+        return;
+      }
+    } catch (error) {
+      console.error("Falló el cierre de sesión del equipo.", error);
+      teamDialogStatus.textContent = "No se pudo cerrar la sesión por un problema de conexión.";
+      return;
+    } finally {
+      closeTeamDialogButton.disabled = false;
+    }
+  }
+
+  resetTeamDialog();
+  teamEditDialog.close();
+}
+
+teamFieldTriggers.forEach((trigger) => {
+  trigger.addEventListener("click", openTeamEditDialog);
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openTeamEditDialog();
+  });
+});
+
+teamLoginButton.addEventListener("click", async () => {
+  teamDialogStatus.textContent = "";
+  if (!supabaseClient) {
+    teamDialogStatus.textContent = "La conexión con Supabase no está lista. Avísale al administrador.";
+    return;
+  }
+
+  const email = teamLoginEmail.value.trim();
+  const password = teamLoginPassword.value;
+  if (!email || !teamLoginEmail.checkValidity() || !password) {
+    teamDialogStatus.textContent = "Ingresa el correo y la contraseña de una cuenta autorizada del equipo.";
+    if (!email || !teamLoginEmail.checkValidity()) teamLoginEmail.focus();
+    else teamLoginPassword.focus();
+    return;
+  }
+
+  teamLoginButton.disabled = true;
+  teamLoginButton.textContent = "Verificando…";
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error || !data.session) {
+      console.error("No se pudo autenticar al equipo para cambiar los datos.", error);
+      teamDialogStatus.textContent = "No se pudo iniciar sesión. Revisa las credenciales o consulta al administrador.";
+      return;
+    }
+
+    teamDialogLoggedIn = true;
+    teamLoginView.hidden = true;
+    teamEditView.hidden = false;
+    teamEditPrice.value = agreedPriceInput.value;
+    teamEditCondition.value = intakeConditionInput.value;
+    teamEditPrice.disabled = false;
+    teamEditCondition.disabled = false;
+    saveTeamFieldsButton.disabled = false;
+    teamLoginEmail.disabled = true;
+    teamLoginPassword.value = "";
+    teamLoginPassword.disabled = true;
+    teamDialogStatus.textContent = "Sesión iniciada. Actualiza los datos y guárdalos para cerrar sesión.";
+    teamEditPrice.focus();
+  } catch (error) {
+    console.error("Falló el inicio de sesión del equipo.", error);
+    teamDialogStatus.textContent = "No se pudo iniciar sesión por un problema de conexión. Inténtalo de nuevo.";
+  } finally {
+    teamLoginButton.disabled = teamDialogLoggedIn;
+    teamLoginButton.textContent = "Iniciar sesión";
+  }
+});
+
+saveTeamFieldsButton.addEventListener("click", async () => {
+  teamDialogStatus.textContent = "";
+  if (!teamEditPrice.value.trim() || !teamEditPrice.checkValidity()) {
+    teamDialogStatus.textContent = "Ingresa un valor válido.";
+    teamEditPrice.focus();
+    return;
+  }
+  if (!teamEditCondition.value.trim()) {
+    teamDialogStatus.textContent = "Describe el estado de la mascota al ingreso.";
+    teamEditCondition.focus();
+    return;
+  }
+
+  saveTeamFieldsButton.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+      console.error("No se pudo cerrar la sesión del equipo.", error);
+      teamDialogStatus.textContent = "No se pudo cerrar la sesión. Los cambios no se aplicaron; inténtalo de nuevo.";
+      return;
+    }
+
+    agreedPriceInput.value = teamEditPrice.value;
+    intakeConditionInput.value = teamEditCondition.value.trim();
+    teamFieldsVerified = true;
+    teamFieldsError.textContent = "";
+    resetTeamDialog();
+    teamEditDialog.close();
+  } catch (error) {
+    console.error("Falló el cierre de sesión del equipo.", error);
+    teamDialogStatus.textContent = "No se pudo cerrar la sesión por un problema de conexión.";
+  } finally {
+    saveTeamFieldsButton.disabled = !teamDialogLoggedIn;
+  }
+});
+
+closeTeamDialogButton.addEventListener("click", closeTeamEditDialog);
+teamEditDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeTeamEditDialog();
+});
 
 function formValue(name) {
   return new FormData(form).get(name);
@@ -290,8 +351,8 @@ function createConsentRecord() {
       servicios: new FormData(form).getAll("services"),
       otro_servicio: formValue("otherService").trim(),
       indicaciones_corte: formValue("groomingInstructions").trim(),
-      valor_acordado_cop: Number(formValue("agreedPrice")),
-      estado_ingreso: formValue("intakeCondition").trim(),
+      valor_acordado_cop: Number(agreedPriceInput.value),
+      estado_ingreso: intakeConditionInput.value.trim(),
       objetos: formValue("belongings").trim(),
       declaraciones: new FormData(form).getAll("declaration"),
       autorizacion_urgencia: formValue("emergencyChoice"),
@@ -326,9 +387,7 @@ form.addEventListener("submit", async (event) => {
 
   teamFieldsError.textContent = teamFieldsAreValid
     ? ""
-    : teamFieldsUnlocked
-      ? "El equipo debe completar y bloquear estos datos antes de que el tutor firme."
-      : "El equipo debe iniciar sesión, completar estos datos y bloquearlos antes de la firma.";
+    : "El equipo debe iniciar sesión y completar estos campos antes de que el tutor firme.";
 
   if (!signatureIsValid) {
     signatureError.textContent = "Por favor, dibuja la firma antes de enviar.";

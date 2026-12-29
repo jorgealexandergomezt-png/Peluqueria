@@ -173,8 +173,44 @@ legend {
   margin-top: 0;
 }
 
-.team-entry-panel .button {
-  margin-top: 10px;
+.team-field-trigger {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.team-field-trigger:focus-visible {
+  outline: 3px solid #1268a8;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.team-field-trigger input:disabled,
+.team-field-trigger textarea:disabled {
+  pointer-events: none;
+  opacity: 1;
+  color: #161616;
+  background: #f1f1f1;
+}
+
+#team-edit-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+#team-edit-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+#team-edit-dialog h2 {
+  margin-top: 0;
+}
+
+#team-edit-dialog label {
+  margin: 14px 0;
 }
 
 .option-row {
