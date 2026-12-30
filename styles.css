@@ -420,27 +420,6 @@ legend {
   font-weight: 700;
 }
 
-.correction-list {
-  display: grid;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.correction-note {
-  padding: 10px 12px;
-  background: var(--soft);
-  border-left: 4px solid #155e37;
-}
-
-.correction-note p {
-  margin: 4px 0;
-}
-
-.correction-note-meta {
-  color: #555;
-  font-size: 0.9rem;
-}
-
 .detail-section {
   margin: 18px 0;
   padding: 16px;
@@ -554,7 +533,6 @@ footer {
   .dashboard-tools-section,
   #records-section,
   .detail-actions,
-  .correction-entry,
   footer {
     display: none !important;
   }

@@ -19,7 +19,6 @@ const backToListButton = document.querySelector("#back-to-list");
 const downloadPdfButton = document.querySelector("#download-pdf");
 const exportCsvButton = document.querySelector("#export-csv");
 const exportStatus = document.querySelector("#export-status");
-const correctionNotesTable = "notas_administrativas";
 const pageSize = 50;
 const searchLimit = 500;
 const csvPageSize = 1000;
@@ -146,9 +145,6 @@ function showBackendError(message, error) {
   const code = error && (error.code || error.status);
   const rawMessage = error && (error.message || error.details || "");
 
-  if (code === "42P01" || /relation .* does not exist/i.test(rawMessage)) {
-    return `${message} Falta crear la tabla notas_administrativas. Ejecuta supabase-admin-notes.sql en Supabase.`;
-  }
   if (code === "42501" || /permission denied|row-level security|rls/i.test(rawMessage)) {
     return `${message} El usuario no tiene permisos para esta tabla. Revisa los permisos y las políticas RLS en Supabase.`;
   }
@@ -388,126 +384,6 @@ function renderRecordDetail(record, signatureData) {
     signatureSection.append(invalidSignature);
   }
   detailContent.append(signatureSection);
-  renderCorrectionNotes(record);
-}
-
-function createCorrectionIdentityQuery(query, record) {
-  const data = getRecordData(record);
-  if (!data.fecha_hora_firma) {
-    throw new Error("Este consentimiento no tiene fecha de firma y no se puede asociar una nota de forma segura.");
-  }
-  return query
-    .eq("tutor", record.tutor)
-    .eq("mascota", record.mascota)
-    .eq("telefono", record.telefono)
-    .eq("version_texto", record.version_texto)
-    .eq("signed_at", data.fecha_hora_firma);
-}
-
-function renderCorrectionNotes(record) {
-  const section = document.createElement("section");
-  section.className = "detail-section correction-section";
-  const heading = document.createElement("h3");
-  const notesList = document.createElement("div");
-  const form = document.createElement("form");
-  form.className = "correction-entry";
-  const label = document.createElement("label");
-  const input = document.createElement("textarea");
-  const status = document.createElement("p");
-  const saveButton = document.createElement("button");
-
-  heading.textContent = "Notas y correcciones administrativas";
-  notesList.className = "correction-list";
-  notesList.setAttribute("aria-live", "polite");
-  label.textContent = "Agregar una nota (no modifica lo firmado)";
-  input.name = "correction";
-  input.rows = 3;
-  input.maxLength = 2000;
-  input.required = true;
-  input.placeholder = "Describe la corrección o nota administrativa.";
-  label.append(input);
-  status.className = "admin-status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-live", "polite");
-  saveButton.type = "submit";
-  saveButton.className = "button button-secondary";
-  saveButton.textContent = "Agregar nota";
-  form.append(label, saveButton, status);
-  section.append(heading, notesList, form);
-  detailContent.append(section);
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    saveCorrectionNote(record, input, saveButton, status, notesList);
-  });
-  loadCorrectionNotes(record, notesList, status);
-}
-
-function renderCorrectionNote(note) {
-  const item = document.createElement("article");
-  item.className = "correction-note";
-  const text = document.createElement("p");
-  const metadata = document.createElement("p");
-  text.textContent = note.note;
-  metadata.className = "correction-note-meta";
-  metadata.textContent = `${note.author_email || "Equipo"} · ${formatDate(note.created_at)}`;
-  item.append(text, metadata);
-  return item;
-}
-
-async function loadCorrectionNotes(record, notesList, status) {
-  status.textContent = "Cargando notas…";
-  try {
-    const query = createCorrectionIdentityQuery(
-      supabaseClient.from(correctionNotesTable).select("note,author_email,created_at"),
-      record
-    );
-    const { data, error } = await query.order("created_at", { ascending: true });
-    if (error) throw error;
-    notesList.replaceChildren(...data.map(renderCorrectionNote));
-    status.textContent = data.length ? "" : "Todavía no hay notas administrativas.";
-  } catch (error) {
-    console.error("No se pudieron cargar las notas administrativas.", error);
-    status.textContent = `No se pudieron cargar las notas: ${error.message || "error de conexión o permisos"}. Verifica que exista la tabla notas_administrativas y vuelve a iniciar sesión.`;
-  }
-}
-
-async function saveCorrectionNote(record, input, saveButton, status, notesList) {
-  const note = input.value.trim();
-  if (!note) {
-    status.textContent = "Escribe una nota antes de guardarla.";
-    input.focus();
-    return;
-  }
-
-  saveButton.disabled = true;
-  status.textContent = "Guardando nota…";
-  try {
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-    if (userError) throw userError;
-    if (!userData.user) throw new Error("No hay una sesión autenticada del equipo.");
-
-    const data = getRecordData(record);
-    const { error } = await supabaseClient.from(correctionNotesTable).insert({
-      tutor: record.tutor,
-      mascota: record.mascota,
-      telefono: record.telefono,
-      version_texto: record.version_texto,
-      signed_at: data.fecha_hora_firma,
-      author_id: userData.user.id,
-      author_email: userData.user.email || "Equipo",
-      note
-    });
-    if (error) throw error;
-
-    input.value = "";
-    await loadCorrectionNotes(record, notesList, status);
-  } catch (error) {
-    console.error("No se pudo guardar la nota administrativa.", error);
-    status.textContent = `No se pudo guardar la nota: ${error.message || "error de conexión o permisos"}. Verifica la tabla notas_administrativas y vuelve a iniciar sesión.`;
-  } finally {
-    saveButton.disabled = false;
-  }
 }
 
 async function loadRecordDetail(record) {
