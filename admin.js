@@ -142,7 +142,24 @@ function getRecordIdentity(record) {
 
 function showBackendError(message, error) {
   console.error(message, error);
-  return "No se pudo completar la operación. Revisa tu conexión o vuelve a iniciar sesión.";
+
+  const code = error && (error.code || error.status);
+  const rawMessage = error && (error.message || error.details || "");
+
+  if (code === "42P01" || /relation .* does not exist/i.test(rawMessage)) {
+    return `${message} Falta crear la tabla consentimiento_correcciones. Ejecuta supabase-admin-corrections.sql en Supabase.`;
+  }
+  if (code === "42501" || /permission denied|row-level security|rls/i.test(rawMessage)) {
+    return `${message} El usuario no tiene permisos para esta tabla. Revisa los permisos y las políticas RLS en Supabase.`;
+  }
+  if (code === "PGRST301" || code === 401 || /jwt|session|sesión|auth/i.test(rawMessage)) {
+    return `${message} La sesión venció o ya no es válida. Vuelve a iniciar sesión.`;
+  }
+  if (/fetch|network|failed to fetch|connection|conexión/i.test(rawMessage)) {
+    return `${message} No hay conexión con Supabase. Revisa tu conexión a internet.`;
+  }
+
+  return `${message} Revisa la consola del navegador para ver el detalle técnico.`;
 }
 
 function createRecordCard(record) {
