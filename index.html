@@ -71,7 +71,10 @@
             </select>
           </label>
           <label>Raza <span aria-hidden="true">*</span>
-            <input name="breed" required>
+            <select id="breed-select" name="breed" required disabled>
+              <option value="">Selecciona primero la especie</option>
+            </select>
+            <small>Si no sabes la raza, selecciona “Mestizo”.</small>
           </label>
           <label>Sexo <span aria-hidden="true">*</span>
             <select name="sex" required>
@@ -80,18 +83,19 @@
               <option value="Macho">Macho</option>
             </select>
           </label>
-          <label>Edad <span aria-hidden="true">*</span>
-            <input name="age" required>
+          <label>Edad (aproximada)
+            <input name="age" placeholder="Ej. 2 años">
           </label>
-          <label>Peso (kg) <span aria-hidden="true">*</span>
-            <input name="weightKg" type="number" min="0" step="0.1" inputmode="decimal" required>
+          <label>Peso (kg)
+            <input name="weightKg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Opcional">
           </label>
           <fieldset class="full-width">
-            <legend>¿Vacunas al día? <span aria-hidden="true">*</span></legend>
+            <legend>¿Vacunas al día?</legend>
             <div class="option-row">
-              <label class="choice"><input type="radio" name="vaccinesCurrent" value="Sí" required> Sí</label>
-              <label class="choice"><input type="radio" name="vaccinesCurrent" value="No" required> No</label>
+              <label class="choice"><input type="radio" name="vaccinesCurrent" value="Sí"> Sí</label>
+              <label class="choice"><input type="radio" name="vaccinesCurrent" value="No"> No</label>
             </div>
+            <p class="intake-requirement-notice" id="vaccines-warning" role="status" aria-live="polite" hidden>Si la mascota no tiene las vacunas al día, avisa al equipo y consulta con su veterinario sobre los riesgos antes del servicio.</p>
           </fieldset>
         </div>
       </section>
@@ -148,7 +152,7 @@
           <div class="team-entry-panel full-width">
             <h3>Datos exclusivos del equipo administrativo</h3>
             <p id="team-fields-hint">Los campos están deshabilitados. Presiona uno para iniciar sesión y cambiar su información.</p>
-            <p class="field-error" id="team-fields-error" role="alert" aria-live="polite"></p>
+            <p class="intake-requirement-notice"><strong>Importante:</strong> mientras falte el valor acordado o el estado de ingreso, Kahu Vet no recibirá la mascota ni prestará el servicio.</p>
           </div>
           <div class="team-field-trigger" role="button" tabindex="0" aria-label="Cambiar el valor acordado. Requiere iniciar sesión como equipo.">
             <label>Valor acordado (COP) — equipo administrativo <span aria-hidden="true">*</span>

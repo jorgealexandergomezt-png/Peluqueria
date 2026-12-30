@@ -169,6 +169,13 @@ legend {
   border-radius: 8px;
 }
 
+.intake-requirement-notice {
+  padding: 10px 12px;
+  color: #694800;
+  background: #fff7dd;
+  border-left: 4px solid #d59b00;
+}
+
 .team-entry-panel h3 {
   margin-top: 0;
 }

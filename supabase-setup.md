@@ -41,6 +41,7 @@ El formulario muestra la versión `1.0`. Antes de cambiar cualquier declaración
 
 - El equipo entra por `admin.html` con una cuenta creada en **Authentication → Users**; no hay registro público.
 - Los campos de valor y estado de ingreso aparecen deshabilitados en el formulario. Al pulsar cualquiera, se abre una ventana para iniciar sesión. Tras autenticarse con una cuenta autorizada, el equipo puede actualizar los campos y guardar; la ventana cierra la sesión y los campos vuelven a quedar deshabilitados. El envío del consentimiento sigue usando el rol público `anon`, por lo que se conservan los permisos actuales de inserción.
+- La raza se selecciona según la especie; edad, peso y respuesta de vacunas son opcionales. Si se marca que las vacunas no están al día, se muestra un aviso. El formulario puede enviarse sin valor o estado de ingreso del equipo, pero Kahu Vet no recibirá la mascota ni prestará el servicio mientras falte cualquiera de esos datos.
 - El panel lee la tabla `consentimientos` con una sesión autenticada. RLS debe permitir `SELECT` al equipo autorizado y denegarlo al rol público `anon`.
 - La búsqueda encuentra tutor o mascota; el detalle muestra la información de `datos` y recupera la firma usando los datos identificadores y la fecha/hora de firma.
 - **Descargar PDF / Imprimir** abre el diálogo de impresión; selecciona **Guardar como PDF**.

@@ -15,6 +15,9 @@ const healthError = document.querySelector("#health-error");
 const serviceOptions = document.querySelector("#service-options");
 const serviceError = document.querySelector("#service-error");
 const healthNone = document.querySelector("#health-none");
+const speciesSelect = form.querySelector('[name="species"]');
+const breedSelect = document.querySelector("#breed-select");
+const vaccinesWarning = document.querySelector("#vaccines-warning");
 const teamEditDialog = document.querySelector("#team-edit-dialog");
 const teamLoginEmail = document.querySelector("#team-login-email");
 const teamLoginPassword = document.querySelector("#team-login-password");
@@ -27,15 +30,66 @@ const saveTeamFieldsButton = document.querySelector("#save-team-fields");
 const closeTeamDialogButton = document.querySelector("#close-team-dialog");
 const teamDialogStatus = document.querySelector("#team-dialog-status");
 const teamFieldTriggers = document.querySelectorAll(".team-field-trigger");
-const teamFieldsError = document.querySelector("#team-fields-error");
 const agreedPriceInput = form.querySelector('[name="agreedPrice"]');
 const intakeConditionInput = form.querySelector('[name="intakeCondition"]');
 let hasSignature = false;
 let drawing = false;
 let supabaseClient = null;
 let isSubmitting = false;
-let teamFieldsVerified = false;
 let teamDialogLoggedIn = false;
+
+const breedOptions = {
+  Canino: [
+    "Mestizo", "Affenpinscher", "Airedale Terrier", "Akita", "Alaskan Malamute",
+    "American Staffordshire Terrier", "Basenji", "Basset Hound", "Beagle", "Bichón Frisé",
+    "Border Collie", "Boston Terrier", "Boxer", "Braco Alemán", "Bull Terrier",
+    "Bulldog Francés", "Bulldog Inglés", "Bullmastiff", "Cairn Terrier", "Cane Corso",
+    "Caniche (Poodle)", "Chihuahua", "Chow Chow", "Cocker Spaniel", "Collie",
+    "Dachshund (Salchicha)", "Dálmata", "Doberman", "Dogo Argentino", "Dogo de Burdeos",
+    "Fila Brasileiro", "Fox Terrier", "Galgo", "Golden Retriever", "Gran Danés",
+    "Greyhound", "Husky Siberiano", "Jack Russell Terrier", "Labrador Retriever",
+    "Lhasa Apso", "Maltés", "Mastín", "Mastín Napolitano", "Papillón", "Pastor Alemán",
+    "Pastor Australiano", "Pastor Belga", "Pastor Collie de Shetland", "Pastor Inglés",
+    "Pequinés", "Pinscher Miniatura", "Pitbull", "Pointer", "Pomerania", "Pug (Carlino)",
+    "Rhodesian Ridgeback", "Rottweiler", "Saluki", "Samoyedo", "San Bernardo",
+    "Schnauzer", "Setter Irlandés", "Shar Pei", "Shiba Inu", "Shih Tzu",
+    "Staffordshire Bull Terrier", "Terranova", "Vizsla", "Weimaraner", "Welsh Corgi",
+    "West Highland White Terrier", "Whippet", "Yorkshire Terrier", "Otra raza"
+  ],
+  Felino: [
+    "Mestizo", "Abisinio", "American Bobtail", "American Curl", "American Shorthair",
+    "American Wirehair", "Angora Turco", "Azul Ruso", "Balinés", "Bengalí", "Birmano",
+    "Bombay", "Bosque de Noruega", "Brazilian Shorthair", "British Longhair",
+    "British Shorthair", "Burmés", "Burmilla", "California Spangled", "Cartujo (Chartreux)",
+    "Ceylon", "Chantilly-Tiffany", "Colorpoint Shorthair", "Cornish Rex", "Cymric",
+    "Devon Rex", "Donskoy", "Dragon Li", "Egipcio Mau", "Esfinge (Sphynx)",
+    "Europeo de pelo corto", "Exótico de pelo corto", "German Rex", "Havana Brown",
+    "Highlander", "Himalayo", "Javanés", "Japanese Bobtail", "Khao Manee", "Korat",
+    "Kurilian Bobtail", "LaPerm", "Maine Coon", "Manx", "Munchkin", "Nebelung",
+    "Ocicat", "Oriental de pelo corto", "Oriental de pelo largo", "Persa", "Peterbald",
+    "Pixiebob", "Ragamuffin", "Ragdoll", "Savannah", "Scottish Fold", "Scottish Straight",
+    "Selkirk Rex", "Serengeti", "Siamés", "Siberiano", "Singapura", "Snowshoe",
+    "Sokoke", "Somalí", "Sphynx", "Thai", "Tonkinés", "Toyger", "Turco Van",
+    "Van Turco", "York Chocolate", "Otra raza"
+  ]
+};
+
+function updateBreedOptions() {
+  const species = speciesSelect.value;
+  const breeds = breedOptions[species];
+  breedSelect.replaceChildren(new Option(
+    breeds ? "Selecciona una raza" : "Selecciona primero la especie",
+    ""
+  ));
+  breedSelect.disabled = !breeds;
+  if (breeds) {
+    breeds.forEach((breed) => breedSelect.add(new Option(breed, breed)));
+  }
+}
+
+function updateVaccinesWarning() {
+  vaccinesWarning.hidden = form.querySelector('[name="vaccinesCurrent"]:checked')?.value !== "No";
+}
 
 function showConnectionError(message) {
   connectionStatus.textContent = message;
@@ -163,6 +217,11 @@ serviceOptions.addEventListener("change", () => {
   serviceError.textContent = "";
 });
 
+speciesSelect.addEventListener("change", updateBreedOptions);
+form.querySelectorAll('[name="vaccinesCurrent"]').forEach((input) => {
+  input.addEventListener("change", updateVaccinesWarning);
+});
+
 function validateCheckboxGroup(container, errorElement, message) {
   const isSelected = Array.from(container.querySelectorAll('input[type="checkbox"]'))
     .some((checkbox) => checkbox.checked);
@@ -279,14 +338,9 @@ teamLoginButton.addEventListener("click", async () => {
 
 saveTeamFieldsButton.addEventListener("click", async () => {
   teamDialogStatus.textContent = "";
-  if (!teamEditPrice.value.trim() || !teamEditPrice.checkValidity()) {
-    teamDialogStatus.textContent = "Ingresa un valor válido.";
+  if (teamEditPrice.value.trim() && !teamEditPrice.checkValidity()) {
+    teamDialogStatus.textContent = "Ingresa un valor acordado válido.";
     teamEditPrice.focus();
-    return;
-  }
-  if (!teamEditCondition.value.trim()) {
-    teamDialogStatus.textContent = "Describe el estado de la mascota al ingreso.";
-    teamEditCondition.focus();
     return;
   }
 
@@ -301,8 +355,6 @@ saveTeamFieldsButton.addEventListener("click", async () => {
 
     agreedPriceInput.value = teamEditPrice.value;
     intakeConditionInput.value = teamEditCondition.value.trim();
-    teamFieldsVerified = true;
-    teamFieldsError.textContent = "";
     resetTeamDialog();
     teamEditDialog.close();
   } catch (error) {
@@ -343,16 +395,18 @@ function createConsentRecord() {
       raza: formValue("breed").trim(),
       sexo: formValue("sex"),
       edad: formValue("age").trim(),
-      peso_kg: Number(formValue("weightKg")),
-      vacunas_al_dia: formValue("vaccinesCurrent") === "Sí",
+      peso_kg: formValue("weightKg") === "" ? null : Number(formValue("weightKg")),
+      vacunas_al_dia: formValue("vaccinesCurrent") === null
+        ? null
+        : formValue("vaccinesCurrent") === "Sí",
       salud: new FormData(form).getAll("health"),
       detalles_salud: formValue("healthDetails").trim(),
       medicamentos: formValue("medications").trim(),
       servicios: new FormData(form).getAll("services"),
       otro_servicio: formValue("otherService").trim(),
       indicaciones_corte: formValue("groomingInstructions").trim(),
-      valor_acordado_cop: Number(agreedPriceInput.value),
-      estado_ingreso: intakeConditionInput.value.trim(),
+      valor_acordado_cop: agreedPriceInput.value === "" ? null : Number(agreedPriceInput.value),
+      estado_ingreso: intakeConditionInput.value.trim() || null,
       objetos: formValue("belongings").trim(),
       declaraciones: new FormData(form).getAll("declaration"),
       autorizacion_urgencia: formValue("emergencyChoice"),
@@ -382,19 +436,14 @@ form.addEventListener("submit", async (event) => {
     serviceError,
     "Selecciona al menos un servicio."
   );
-  const teamFieldsAreValid = teamFieldsVerified;
   const signatureIsValid = hasSignature;
-
-  teamFieldsError.textContent = teamFieldsAreValid
-    ? ""
-    : "El equipo debe iniciar sesión y completar estos campos antes de que el tutor firme.";
 
   if (!signatureIsValid) {
     signatureError.textContent = "Por favor, dibuja la firma antes de enviar.";
   }
 
   const formIsValid = form.reportValidity();
-  if (!formIsValid || !healthIsValid || !serviceIsValid || !teamFieldsAreValid || !signatureIsValid) {
+  if (!formIsValid || !healthIsValid || !serviceIsValid || !signatureIsValid) {
     submitStatus.textContent = "No se envió. Revisa los campos obligatorios y completa las opciones marcadas.";
     if (!formIsValid) {
       const firstInvalid = form.querySelector(":invalid");
@@ -406,9 +455,7 @@ form.addEventListener("submit", async (event) => {
       ? healthError
       : !serviceIsValid
         ? serviceError
-        : !teamFieldsAreValid
-          ? teamFieldsError
-          : signatureError;
+        : signatureError;
     firstCustomError.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
@@ -453,5 +500,7 @@ form.addEventListener("submit", async (event) => {
 
 supabaseClient = createSupabaseClient();
 setCurrentArrivalTime();
+updateBreedOptions();
+updateVaccinesWarning();
 resizeSignaturePad();
 window.addEventListener("resize", resizeSignaturePad);
