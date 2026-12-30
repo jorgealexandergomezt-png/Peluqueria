@@ -147,7 +147,7 @@ function showBackendError(message, error) {
   const rawMessage = error && (error.message || error.details || "");
 
   if (code === "42P01" || /relation .* does not exist/i.test(rawMessage)) {
-    return `${message} Falta crear la tabla consentimiento_correcciones. Ejecuta supabase-admin-corrections.sql en Supabase.`;
+    return `${message} Falta crear la tabla notas_administrativas. Ejecuta supabase-admin-notes.sql en Supabase.`;
   }
   if (code === "42501" || /permission denied|row-level security|rls/i.test(rawMessage)) {
     return `${message} El usuario no tiene permisos para esta tabla. Revisa los permisos y las políticas RLS en Supabase.`;

@@ -39,3 +39,5 @@ create policy "Team can add admin notes"
     author_id = (select auth.uid())
     and author_email = (select auth.jwt() ->> 'email')
   );
+
+notify pgrst, 'reload schema';
