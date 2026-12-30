@@ -19,7 +19,7 @@ const backToListButton = document.querySelector("#back-to-list");
 const downloadPdfButton = document.querySelector("#download-pdf");
 const exportCsvButton = document.querySelector("#export-csv");
 const exportStatus = document.querySelector("#export-status");
-const correctionNotesTable = "consentimiento_correcciones";
+const correctionNotesTable = "notas_administrativas";
 const pageSize = 50;
 const searchLimit = 500;
 const csvPageSize = 1000;
@@ -450,7 +450,8 @@ async function loadCorrectionNotes(record, notesList, status) {
     notesList.replaceChildren(...data.map(renderCorrectionNote));
     status.textContent = data.length ? "" : "Todavía no hay notas administrativas.";
   } catch (error) {
-    status.textContent = showBackendError("No se pudieron cargar las notas. Verifica que la tabla consentimiento_correcciones esté creada.", error);
+    console.error("No se pudieron cargar las notas administrativas.", error);
+    status.textContent = `No se pudieron cargar las notas: ${error.message || "error de conexión o permisos"}. Verifica que exista la tabla notas_administrativas y vuelve a iniciar sesión.`;
   }
 }
 
@@ -485,7 +486,8 @@ async function saveCorrectionNote(record, input, saveButton, status, notesList) 
     input.value = "";
     await loadCorrectionNotes(record, notesList, status);
   } catch (error) {
-    status.textContent = showBackendError("No se pudo guardar la nota. Verifica permisos y configuración de la tabla de correcciones.", error);
+    console.error("No se pudo guardar la nota administrativa.", error);
+    status.textContent = `No se pudo guardar la nota: ${error.message || "error de conexión o permisos"}. Verifica la tabla notas_administrativas y vuelve a iniciar sesión.`;
   } finally {
     saveButton.disabled = false;
   }
