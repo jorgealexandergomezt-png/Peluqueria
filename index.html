@@ -95,7 +95,7 @@
               <label class="choice"><input type="radio" name="vaccinesCurrent" value="Sí"> Sí</label>
               <label class="choice"><input type="radio" name="vaccinesCurrent" value="No"> No</label>
             </div>
-            <p class="intake-requirement-notice" id="vaccines-warning" role="status" aria-live="polite" hidden>Si la mascota no tiene las vacunas al día, avisa al equipo y consulta con su veterinario sobre los riesgos antes del servicio.</p>
+            <p class="intake-requirement-notice" id="vaccines-warning" role="status" aria-live="polite" hidden>Recuerda que es importante la vacunación de tu mascota e influye en el servicio de spa.</p>
           </fieldset>
         </div>
       </section>
@@ -151,17 +151,16 @@
           </label>
           <div class="team-entry-panel full-width">
             <h3>Datos exclusivos del equipo administrativo</h3>
-            <p id="team-fields-hint">Los campos están deshabilitados. Presiona uno para iniciar sesión y cambiar su información.</p>
-            <p class="intake-requirement-notice"><strong>Importante:</strong> mientras falte el valor acordado o el estado de ingreso, Kahu Vet no recibirá la mascota ni prestará el servicio.</p>
+            <p id="team-fields-hint">Estos campos son exclusivos del equipo y no es necesario completarlos para enviar el formulario.</p>
           </div>
           <div class="team-field-trigger" role="button" tabindex="0" aria-label="Cambiar el valor acordado. Requiere iniciar sesión como equipo.">
-            <label>Valor acordado (COP) — equipo administrativo <span aria-hidden="true">*</span>
-              <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Pendiente del equipo" required disabled>
+            <label>Valor acordado (COP) — equipo administrativo
+              <input name="agreedPrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="Pendiente del equipo" disabled>
             </label>
           </div>
           <div class="team-field-trigger" role="button" tabindex="0" aria-label="Cambiar el estado de ingreso. Requiere iniciar sesión como equipo.">
-            <label>Estado de la mascota al ingreso — equipo administrativo <span aria-hidden="true">*</span>
-              <textarea name="intakeCondition" rows="3" placeholder="Pendiente del equipo" required disabled></textarea>
+            <label>Estado de la mascota al ingreso — equipo administrativo
+              <textarea name="intakeCondition" rows="3" placeholder="Pendiente del equipo" disabled></textarea>
             </label>
           </div>
           <label class="full-width">Objetos que deja con la mascota <span aria-hidden="true">*</span>
