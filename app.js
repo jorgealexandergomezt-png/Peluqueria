@@ -383,7 +383,6 @@ function createConsentRecord() {
     datos: {
       fecha_hora_ingreso: new Date(formValue("arrivalAt")).toISOString(),
       fecha_hora_firma: new Date().toISOString(),
-      hora_estimada_entrega: formValue("estimatedPickup"),
       nombre_firmante: formValue("signerName").trim(),
       cedula: formValue("guardianId").trim(),
       direccion: formValue("guardianAddress").trim(),
@@ -409,6 +408,7 @@ function createConsentRecord() {
       estado_ingreso: intakeConditionInput.value.trim() || null,
       objetos: formValue("belongings").trim(),
       declaraciones: new FormData(form).getAll("declaration"),
+      decision_nudos: formValue("mattingChoice"),
       autorizacion_urgencia: formValue("emergencyChoice"),
       acepta_fotos_videos: true,
       acepta_uso_datos: true,
@@ -416,7 +416,7 @@ function createConsentRecord() {
       acepta_terminos: true
     },
     firma: signaturePad.toDataURL("image/png"),
-    version_texto: "1.0"
+    version_texto: "1.1"
   };
 }
 

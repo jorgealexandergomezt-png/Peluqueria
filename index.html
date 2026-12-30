@@ -23,7 +23,7 @@
     </header>
 
     <p class="intro">Por favor, completa este formulario con ayuda de nuestro equipo. Revisa toda la información antes de firmar.</p>
-    <p class="required-note"><strong>* Obligatorio.</strong> El valor y el estado al ingreso los completa el equipo antes de que firmes.</p>
+    <p class="required-note"><strong>* Obligatorio.</strong> Los campos exclusivos del equipo no son necesarios para enviar el formulario.</p>
 
     <form id="consent-form">
       <section class="form-section" aria-labelledby="visit-heading">
@@ -31,9 +31,6 @@
         <div class="field-grid">
           <label>Fecha y hora de ingreso
             <input id="arrival-at" name="arrivalAt" type="datetime-local" required readonly>
-          </label>
-          <label>Hora estimada de entrega <span aria-hidden="true">*</span>
-            <input name="estimatedPickup" type="time" required>
           </label>
         </div>
       </section>
@@ -175,7 +172,11 @@
         <div class="declaration-list">
           <label class="choice declaration"><input type="checkbox" name="declaration" value="Información verdadera" required> Declaro que todo lo que dije sobre mi mascota es verdad.</label>
           <label class="choice declaration"><input type="checkbox" name="declaration" value="Riesgos del servicio" required> Sé que, aunque la cuiden bien, puede estresarse, irritarse o sufrir un raspón o corte pequeño. El riesgo es mayor si es de edad avanzada o está enferma.</label>
-          <label class="choice declaration"><input type="checkbox" name="declaration" value="Corte por nudos" required> Si tiene muchos nudos, permito que le corten el pelo muy corto.</label>
+          <fieldset class="full-width matting-choice">
+            <legend>Si tiene muchos nudos, elijo una opción: <span aria-hidden="true">*</span></legend>
+            <label class="choice declaration"><input type="radio" name="mattingChoice" value="Rapar la mascota" required> Rapar la mascota.</label>
+            <label class="choice declaration"><input type="radio" name="mattingChoice" value="Desenredar nudos (tiene valor adicional)" required> Desenredar nudos (tiene valor adicional).</label>
+          </fieldset>
           <label class="choice declaration"><input type="checkbox" name="declaration" value="Bozal o sujeción" required> Permito bozal o sujeción cuidadosa si hace falta.</label>
           <label class="choice declaration"><input type="checkbox" name="declaration" value="Pausa del servicio" required> Si se estresa mucho o se pone agresiva, pueden parar el servicio y me dirán cuánto debo pagar.</label>
           <label class="choice declaration"><input type="checkbox" name="declaration" value="Sin sedación" required> No la pueden sedar sin revisión veterinaria y otro permiso firmado.</label>
@@ -229,7 +230,7 @@
           <span id="signature-status" class="signature-status" aria-live="polite">Firma pendiente</span>
         </div>
         <p class="form-error" id="signature-error" role="alert"></p>
-        <p class="version-note">Versión del texto: <strong>1.0</strong></p>
+        <p class="version-note">Versión del texto: <strong>1.1</strong></p>
         <button type="submit" class="button button-primary">Enviar consentimiento</button>
         <p class="submit-status" id="submit-status" role="status" aria-live="polite"></p>
         <p class="connection-status" id="connection-status" role="status" aria-live="polite" hidden></p>

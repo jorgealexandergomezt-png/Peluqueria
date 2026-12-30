@@ -19,6 +19,7 @@ const backToListButton = document.querySelector("#back-to-list");
 const downloadPdfButton = document.querySelector("#download-pdf");
 const exportCsvButton = document.querySelector("#export-csv");
 const exportStatus = document.querySelector("#export-status");
+const correctionNotesTable = "consentimiento_correcciones";
 const pageSize = 50;
 const searchLimit = 500;
 const csvPageSize = 1000;
@@ -40,7 +41,6 @@ const csvFields = [
   ["Vacunas al día", (record, data) => data.vacunas_al_dia],
   ["Fecha y hora de firma", (record, data) => data.fecha_hora_firma],
   ["Fecha y hora de ingreso", (record, data) => data.fecha_hora_ingreso],
-  ["Hora estimada de entrega", (record, data) => data.hora_estimada_entrega],
   ["Salud / comportamiento", (record, data) => data.salud],
   ["Detalles de salud", (record, data) => data.detalles_salud],
   ["Medicamentos", (record, data) => data.medicamentos],
@@ -51,6 +51,7 @@ const csvFields = [
   ["Estado al ingreso", (record, data) => data.estado_ingreso],
   ["Objetos", (record, data) => data.objetos],
   ["Declaraciones", (record, data) => data.declaraciones],
+  ["Decisión sobre nudos", (record, data) => data.decision_nudos],
   ["Autorización de urgencia", (record, data) => data.autorizacion_urgencia],
   ["Fotos y videos", (record, data) => data.acepta_fotos_videos],
   ["Uso de datos personales", (record, data) => data.acepta_uso_datos],
@@ -309,8 +310,7 @@ function renderRecordDetail(record, signatureData) {
   addDetailSection("Registro y visita", [
     ["Fecha y hora de firma", formatDate(data.fecha_hora_firma)],
     ["Versión del consentimiento", record.version_texto],
-    ["Ingreso", formatDate(data.fecha_hora_ingreso)],
-    ["Hora estimada de entrega", data.hora_estimada_entrega]
+    ["Ingreso", formatDate(data.fecha_hora_ingreso)]
   ]);
   addDetailSection("Tutor", [
     ["Nombre", record.tutor],
@@ -345,6 +345,7 @@ function renderRecordDetail(record, signatureData) {
   ]);
   addDetailSection("Aceptaciones y urgencias", [
     ["Declaraciones aceptadas", Array.isArray(data.declaraciones) ? data.declaraciones.join(" · ") : data.declaraciones],
+    ["Decisión sobre nudos", data.decision_nudos],
     ["Opción de urgencia", data.autorizacion_urgencia],
     ["Fotos y videos promocionales", optionalYesNo(data.acepta_fotos_videos)],
     ["Uso de datos personales", optionalYesNo(data.acepta_uso_datos)],
@@ -370,6 +371,124 @@ function renderRecordDetail(record, signatureData) {
     signatureSection.append(invalidSignature);
   }
   detailContent.append(signatureSection);
+  renderCorrectionNotes(record);
+}
+
+function createCorrectionIdentityQuery(query, record) {
+  const data = getRecordData(record);
+  if (!data.fecha_hora_firma) {
+    throw new Error("Este consentimiento no tiene fecha de firma y no se puede asociar una nota de forma segura.");
+  }
+  return query
+    .eq("tutor", record.tutor)
+    .eq("mascota", record.mascota)
+    .eq("telefono", record.telefono)
+    .eq("version_texto", record.version_texto)
+    .eq("signed_at", data.fecha_hora_firma);
+}
+
+function renderCorrectionNotes(record) {
+  const section = document.createElement("section");
+  section.className = "detail-section correction-section";
+  const heading = document.createElement("h3");
+  const notesList = document.createElement("div");
+  const form = document.createElement("form");
+  form.className = "correction-entry";
+  const label = document.createElement("label");
+  const input = document.createElement("textarea");
+  const status = document.createElement("p");
+  const saveButton = document.createElement("button");
+
+  heading.textContent = "Notas y correcciones administrativas";
+  notesList.className = "correction-list";
+  notesList.setAttribute("aria-live", "polite");
+  label.textContent = "Agregar una nota (no modifica lo firmado)";
+  input.name = "correction";
+  input.rows = 3;
+  input.maxLength = 2000;
+  input.required = true;
+  input.placeholder = "Describe la corrección o nota administrativa.";
+  label.append(input);
+  status.className = "admin-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  saveButton.type = "submit";
+  saveButton.className = "button button-secondary";
+  saveButton.textContent = "Agregar nota";
+  form.append(label, saveButton, status);
+  section.append(heading, notesList, form);
+  detailContent.append(section);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveCorrectionNote(record, input, saveButton, status, notesList);
+  });
+  loadCorrectionNotes(record, notesList, status);
+}
+
+function renderCorrectionNote(note) {
+  const item = document.createElement("article");
+  item.className = "correction-note";
+  const text = document.createElement("p");
+  const metadata = document.createElement("p");
+  text.textContent = note.note;
+  metadata.className = "correction-note-meta";
+  metadata.textContent = `${note.author_email || "Equipo"} · ${formatDate(note.created_at)}`;
+  item.append(text, metadata);
+  return item;
+}
+
+async function loadCorrectionNotes(record, notesList, status) {
+  status.textContent = "Cargando notas…";
+  try {
+    const query = createCorrectionIdentityQuery(
+      supabaseClient.from(correctionNotesTable).select("note,author_email,created_at"),
+      record
+    );
+    const { data, error } = await query.order("created_at", { ascending: true });
+    if (error) throw error;
+    notesList.replaceChildren(...data.map(renderCorrectionNote));
+    status.textContent = data.length ? "" : "Todavía no hay notas administrativas.";
+  } catch (error) {
+    status.textContent = showBackendError("No se pudieron cargar las notas. Verifica que la tabla consentimiento_correcciones esté creada.", error);
+  }
+}
+
+async function saveCorrectionNote(record, input, saveButton, status, notesList) {
+  const note = input.value.trim();
+  if (!note) {
+    status.textContent = "Escribe una nota antes de guardarla.";
+    input.focus();
+    return;
+  }
+
+  saveButton.disabled = true;
+  status.textContent = "Guardando nota…";
+  try {
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("No hay una sesión autenticada del equipo.");
+
+    const data = getRecordData(record);
+    const { error } = await supabaseClient.from(correctionNotesTable).insert({
+      tutor: record.tutor,
+      mascota: record.mascota,
+      telefono: record.telefono,
+      version_texto: record.version_texto,
+      signed_at: data.fecha_hora_firma,
+      author_id: userData.user.id,
+      author_email: userData.user.email || "Equipo",
+      note
+    });
+    if (error) throw error;
+
+    input.value = "";
+    await loadCorrectionNotes(record, notesList, status);
+  } catch (error) {
+    status.textContent = showBackendError("No se pudo guardar la nota. Verifica permisos y configuración de la tabla de correcciones.", error);
+  } finally {
+    saveButton.disabled = false;
+  }
 }
 
 async function loadRecordDetail(record) {

@@ -12,7 +12,7 @@ Usa el proyecto existente de Kahu Vet. No crees otro proyecto ni otra tabla para
 2. Confirma que RLS está habilitado y que el rol `anon` puede insertar, pero no leer, modificar ni borrar.
 3. El formulario envía solo esas seis columnas y no usa `.select()` después del insert.
 
-El envío guarda fecha/hora de ingreso y firma, además de la versión `1.0`, dentro de `datos` y `version_texto`, respectivamente.
+El envío guarda fecha/hora de ingreso y firma, además de la versión `1.1`, dentro de `datos` y `version_texto`, respectivamente.
 
 ## 3. Cerrar el registro público y crear cuentas del equipo
 
@@ -35,13 +35,14 @@ Así, un cliente que visite la página no podrá crear una cuenta. Las cuentas a
 
 ## 5. Versión del consentimiento
 
-El formulario muestra la versión `1.0`. Antes de cambiar cualquier declaración o condición que el cliente firma, debe aumentarse esa versión. El formulario guarda esa versión junto a la fecha y hora de firma en cada registro.
+El formulario muestra la versión `1.1`. Antes de cambiar cualquier declaración o condición que el cliente firma, debe aumentarse esa versión. El formulario guarda esa versión junto a la fecha y hora de firma en cada registro.
 
 ## 6. Panel privado y archivos
 
 - El equipo entra por `admin.html` con una cuenta creada en **Authentication → Users**; no hay registro público.
 - Los campos de valor y estado de ingreso aparecen deshabilitados en el formulario. Al pulsar cualquiera, se abre una ventana para iniciar sesión. Tras autenticarse con una cuenta autorizada, el equipo puede actualizar los campos y guardar; la ventana cierra la sesión y los campos vuelven a quedar deshabilitados. El envío del consentimiento sigue usando el rol público `anon`, por lo que se conservan los permisos actuales de inserción.
 - La raza se selecciona según la especie; edad, peso y respuesta de vacunas son opcionales. Si se marca que las vacunas no están al día, se muestra el aviso sobre la importancia de la vacunación y su influencia en el servicio de spa. Los campos exclusivos del equipo no son editables por el cliente y no bloquean el envío del formulario.
+- El consentimiento ya firmado no se edita: el panel permite agregar notas de corrección administrativas en la tabla privada `consentimiento_correcciones`. Ejecuta `supabase-admin-corrections.sql` en el SQL Editor de Supabase una vez para crear la tabla y sus políticas RLS; solo cuentas autenticadas del equipo pueden leer y agregar notas, y las notas no se pueden modificar ni borrar desde la API.
 - El panel lee la tabla `consentimientos` con una sesión autenticada. RLS debe permitir `SELECT` al equipo autorizado y denegarlo al rol público `anon`.
 - La búsqueda encuentra tutor o mascota; el detalle muestra la información de `datos` y recupera la firma usando los datos identificadores y la fecha/hora de firma.
 - **Descargar PDF / Imprimir** abre el diálogo de impresión; selecciona **Guardar como PDF**.
